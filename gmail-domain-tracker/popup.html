@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain Contact Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="lock-dot" aria-hidden="true"></span>
+      <span>Domain Tracker</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="btn-open-tab" title="Open in a tab">⤢</button>
+      <button type="button" class="icon-btn" id="btn-lock" title="Lock" hidden>Lock</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-loading" class="view">
+      <p class="muted center">Loading…</p>
+    </section>
+
+    <section id="view-setup" class="view" hidden>
+      <div class="card">
+        <h2>Create a master passphrase</h2>
+        <p class="muted small">Your contact index is encrypted on this device with a key derived from this passphrase. It never leaves your browser. There is no recovery if you forget it.</p>
+        <form id="form-setup" autocomplete="off">
+          <label for="setup-pass">Passphrase (8+ characters)</label>
+          <input id="setup-pass" type="password" minlength="8" required autocomplete="new-password">
+          <label for="setup-confirm">Confirm passphrase</label>
+          <input id="setup-confirm" type="password" minlength="8" required autocomplete="new-password">
+          <button type="submit" class="btn primary block" id="btn-setup">Create &amp; unlock</button>
+          <p class="msg" id="setup-msg" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-locked" class="view" hidden>
+      <div class="card">
+        <h2>Unlock</h2>
+        <p class="muted small">Enter your master passphrase. It stays unlocked until the browser closes or you lock it.</p>
+        <form id="form-unlock" autocomplete="off">
+          <label for="unlock-pass">Passphrase</label>
+          <input id="unlock-pass" type="password" required autocomplete="current-password">
+          <button type="submit" class="btn primary block" id="btn-unlock">Unlock</button>
+          <p class="msg" id="unlock-msg" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-main" class="view" hidden>
+      <div class="card" id="context-card">
+        <div class="card-head">
+          <h2 id="ctx-title">Current tab</h2>
+          <select id="ctx-sort" aria-label="Sort contacts">
+            <option value="recent">Most recent</option>
+            <option value="oldest">Oldest / forgotten</option>
+            <option value="most">Most emails</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+        <div id="ctx-body"></div>
+      </div>
+
+      <div class="card">
+        <input id="search" type="search" placeholder="Search name, email, or domain…" autocomplete="off" spellcheck="false">
+        <div id="search-results"></div>
+      </div>
+
+      <div class="card" id="sync-card">
+        <div class="card-head">
+          <h2>Gmail sync</h2>
+          <span class="pill" id="sync-phase">idle</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-num" id="stat-scanned">0</span><span class="stat-label">Messages scanned</span></div>
+          <div class="stat"><span class="stat-num" id="stat-domains">0</span><span class="stat-label">Unique domains</span></div>
+          <div class="stat"><span class="stat-num" id="stat-contacts">0</span><span class="stat-label">Total contacts</span></div>
+        </div>
+        <label for="set-history">How far back (first sync &amp; full rebuild)</label>
+        <select id="set-history">
+          <option value="0">All mail</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="180">Last 6 months</option>
+          <option value="365">Last year</option>
+          <option value="730">Last 2 years</option>
+        </select>
+        <div class="progress" id="sync-progress" hidden><div class="progress-bar" id="sync-bar"></div></div>
+        <p class="small muted" id="sync-detail"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-sync">Sync new mail</button>
+          <button type="button" class="btn" id="btn-resume" hidden>Resume</button>
+          <button type="button" class="btn" id="btn-full">Full rebuild</button>
+          <button type="button" class="btn danger" id="btn-cancel" hidden>Cancel</button>
+        </div>
+        <p class="msg" id="sync-msg" role="alert"></p>
+      </div>
+
+      <details class="card">
+        <summary>Settings</summary>
+        <form id="form-settings">
+          <label class="check"><input type="checkbox" id="set-exclude"> Don't group free-mail providers by domain</label>
+          <label for="set-freemail" class="small muted">Free-mail domains (one per line). Addresses at these domains are stored individually and stay searchable.</label>
+          <textarea id="set-freemail" rows="6" spellcheck="false"></textarea>
+          <label class="check"><input type="checkbox" id="set-banner"> Show "other contacts" card in Gmail</label>
+          <label class="check"><input type="checkbox" id="set-live"> Capture senders live from Gmail pages</label>
+          <label class="check"><input type="checkbox" id="set-badge"> Show contact count badge on websites</label>
+          <label for="set-autolock">Auto-lock after inactivity</label>
+          <select id="set-autolock">
+            <option value="0">Never</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes (recommended)</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="120">2 hours</option>
+          </select>
+          <label class="check"><input type="checkbox" id="set-screenlock"> Lock when my computer's screen locks</label>
+          <p class="small muted">Free-mail changes apply to newly indexed mail. Run a Full rebuild to regroup existing data.</p>
+          <div class="btn-row">
+            <button type="submit" class="btn primary">Save settings</button>
+            <button type="button" class="btn" id="btn-reset-freemail">Reset list</button>
+            <button type="button" class="btn" id="btn-signout">Disconnect Google</button>
+          </div>
+          <p class="msg" id="settings-msg" role="status"></p>
+          <div id="redirect-info" hidden>
+            <label for="redirect-url">Firefox OAuth redirect URI (add to your Google "Web application" client)</label>
+            <div class="btn-row"><input id="redirect-url" type="search" readonly><button type="button" class="btn" id="btn-copy-redirect">Copy</button></div>
+          </div>
+        </form>
+      </details>
+
+      <details class="card">
+        <summary>Encrypted backup</summary>
+        <p class="small muted">Exports the still-encrypted database. Restoring it requires the passphrase that was active when it was exported, and replaces everything currently stored.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-export">Export .json</button>
+          <label class="btn file-btn">Import .json<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+        </div>
+        <p class="small muted" id="import-hint"></p>
+        <p class="msg" id="backup-msg" role="status"></p>
+      </details>
+    </section>
+  </main>
+
+  <script src="domain-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* Floating suggestion stack inside Gmail. Everything is prefixed with gdt- to avoid clashing with Gmail styles. */
+#gdt-root {
+  position: fixed;
+  top: 76px;
+  right: 76px;
+  z-index: 2147483000;
+  width: 360px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  font: 13px/1.4 "Google Sans", Roboto, "Segoe UI", Arial, sans-serif;
+  color: #1f1f1f;
+}
+
+#gdt-root > * {
+  pointer-events: auto;
+}
+
+#gdt-root .gdt-card,
+#gdt-root .gdt-locked {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-left: 4px solid #3b82f6;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(60, 64, 67, 0.18);
+  padding: 10px 12px;
+  animation: gdt-in 160ms ease-out;
+}
+
+#gdt-root .gdt-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-left-color: #9aa0a6;
+  color: #444746;
+}
+
+#gdt-root .gdt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#gdt-root .gdt-title strong {
+  font-weight: 600;
+  color: #1a3d7c;
+}
+
+#gdt-root .gdt-close {
+  border: 0;
+  background: transparent;
+  color: #5f6368;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+#gdt-root .gdt-close:hover {
+  background: #f1f3f4;
+  color: #202124;
+}
+
+#gdt-root .gdt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#gdt-root .gdt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid #f1f3f4;
+}
+
+#gdt-root .gdt-row:first-child {
+  border-top: 0;
+}
+
+#gdt-root .gdt-who {
+  min-width: 0;
+  flex: 1;
+}
+
+#gdt-root .gdt-name {
+  font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #202124;
+}
+
+#gdt-root .gdt-meta {
+  font-size: 11.5px;
+  color: #5f6368;
+}
+
+#gdt-root .gdt-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+#gdt-root .gdt-btn {
+  border: 1px solid #dadce0;
+  background: #fff;
+  color: #1a73e8;
+  font: 500 12px/1 "Google Sans", Roboto, Arial, sans-serif;
+  padding: 6px 9px;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#gdt-root .gdt-btn:hover {
+  background: #f6f9fe;
+  border-color: #c6dafc;
+}
+
+#gdt-root .gdt-btn.gdt-primary {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+#gdt-root .gdt-btn.gdt-primary:hover {
+  background: #1765cc;
+}
+
+#gdt-root .gdt-more {
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+  color: #1a73e8;
+  font: 500 12px "Google Sans", Roboto, Arial, sans-serif;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+#gdt-root .gdt-toast {
+  align-self: flex-end;
+  background: #202124;
+  color: #fff;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  animation: gdt-in 140ms ease-out;
+}
+
+@keyframes gdt-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  #gdt-root { color: #e3e3e3; }
+  #gdt-root .gdt-card,
+  #gdt-root .gdt-locked { background: #2d2e30; border-color: #444746; border-left-color: #8ab4f8; color: #e3e3e3; }
+  #gdt-root .gdt-title strong { color: #a8c7fa; }
+  #gdt-root .gdt-name { color: #e3e3e3; }
+  #gdt-root .gdt-meta { color: #a8abb0; }
+  #gdt-root .gdt-row { border-top-color: #3c4043; }
+  #gdt-root .gdt-btn { background: #2d2e30; border-color: #5f6368; color: #a8c7fa; }
+  #gdt-root .gdt-btn:hover { background: #35363a; }
+  #gdt-root .gdt-btn.gdt-primary { background: #8ab4f8; border-color: #8ab4f8; color: #202124; }
+  #gdt-root .gdt-close { color: #a8abb0; }
+  #gdt-root .gdt-close:hover { background: #3c4043; color: #fff; }
+  #gdt-root .gdt-more { color: #a8c7fa; }
+}

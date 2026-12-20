@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "Gmail Domain Contact Tracker (Local)",
+  "short_name": "Domain Tracker",
+  "version": "1.2.0",
+  "description": "Local-only, encrypted index of who has emailed you, grouped by domain. Surfaces other contacts at the same domain inside Gmail.",
+  "minimum_chrome_version": "121",
+  "permissions": [
+    "identity",
+    "storage",
+    "tabs",
+    "activeTab",
+    "alarms",
+    "idle"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://gmail.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "domain-utils.js",
+      "crypto.js",
+      "db.js",
+      "gmail-api.js",
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Domain Contact Tracker"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "domain-utils.js",
+        "content-gmail.js"
+      ],
+      "css": [
+        "content-gmail.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "oauth2": {
+    "client_id": "1058169478901-hb47itnll00qq9iulo7fqcgpokpn4ue5.apps.googleusercontent.com",
+    "web_client_id": "1058169478901-hb47itnll00qq9iulo7fqcgpokpn4ue5.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/gmail.metadata"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "domain-tracker@local.joey",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
